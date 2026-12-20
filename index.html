@@ -84,44 +84,53 @@
   cursor: pointer;
   z-index: 2;
 }
-
-.card-face {
+.card-wrap {
   position: relative;
-  grid-area: 1 / 1;
-  width: 100%;
-  min-height: 380px;
-  border-radius: 22px;
-  overflow: hidden;
-  backface-visibility: hidden;
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.18),
-              0 20px 60px rgba(0,0,0,0.55),
-              0 0 80px rgba(255,150,200,0.35);
-  background: #12060e;
+  width: min(78vw, 340px);
+  height: min(115vw, 480px);
+  aspect-ratio: auto;
+  transform: rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform 1.1s cubic-bezier(.22,.85,.28,1);
+  cursor: pointer;
+  z-index: 2;
 }
+    .card-wrap.flipped {
+      transform: rotateY(180deg);
+    }
+    .card-wrap.flipped-back {
+      transform: rotateY(360deg);
+    }
 
-.card-front {
-  aspect-ratio: 3 / 4;
-}
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      overflow: hidden;
+      backface-visibility: hidden;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.18), 0 20px 60px rgba(0,0,0,0.55), 0 0 80px rgba(255,150,200,0.35);
+      background: #12060e;
+    }
+    .card-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.05) contrast(1.02);
+    }
 
-.card-front img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
+    .card-back {
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(16px, 5vw, 28px) clamp(14px, 5vw, 22px);
+      background: radial-gradient(circle at 50% 30%, rgba(255,150,200,0.22), transparent 60%), linear-gradient(160deg, #2a0f22 0%, #14060f 60%, #0b0409 100%);
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.18), 0 20px 60px rgba(0,0,0,0.55), 0 0 90px rgba(255,150,200,0.45);
+    }
 
-.card-back {
-  transform: rotateY(180deg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 24px 18px;
-  background: radial-gradient(circle at 50% 30%, rgba(255,150,200,0.22), transparent 60%),
-              linear-gradient(160deg, #2a0f22 0%, #14060f 60%, #0b0409 100%);
-}
     .card-back h2 {
       font-family: Georgia, serif;
       font-weight: 400;
@@ -229,23 +238,19 @@
     <div class="card-face card-front">
       <img id="wish-photo" src="image.psd.webp" alt="A special memory" />
     </div>
-    <div class="card-face card-back">
-  <h2>Stay Amazing, Shruti! ❤️</h2>
+<div class="card-face card-back">
+<h2>Stay Amazing, Shruti! ❤️</h2>
 
-  <p>May your days be full of light, your heart full of music, and your life full of beautiful surprises.</p>
+<p>May your days be filled with happiness, your heart with peace, and your life with beautiful surprises.</p>
 
-  <p>May every new morning bring you fresh hope, every challenge make you stronger, and every little moment give you a reason to smile.</p>
+<p>May you achieve everything you dream of and always find reasons to smile, grow, and shine.</p>
 
-  <p>Wishing you endless happiness, good health, success, and adventures that make your eyes shine.</p>
+<p>Wishing you good health, endless joy, success, and countless wonderful memories ahead.</p>
 
-  <p>May all your dreams find their way into reality, and may life always surprise you with wonderful opportunities.</p>
+<p>Keep smiling and stay the amazing person you are!</p>
 
-  <p>Keep smiling, keep growing, and never stop being the wonderful person you are.</p>
+<p class="sign">— With warm wishes, Sandesh ✦</p> </div>
 
-  <p>Even when life gets busy and distances grow, some friendships and good wishes remain special.</p>
-
-  <p class="sign">— With warm wishes, Sandesh ✦</p>
-</div>
   </div>
   <div id="tap-prompt">A little surprise is waiting for you... Tap to open</div>
 </div>
