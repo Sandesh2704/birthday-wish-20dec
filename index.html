@@ -85,17 +85,13 @@
       cursor: pointer;
       z-index: 2;
     }
-.card-wrap.flipped {
-  transform: rotateY(360deg);
-}
+    .card-wrap.flipped {
+      transform: rotateY(180deg);
+    }
+    .card-wrap.flipped-back {
+      transform: rotateY(360deg);
+    }
 
-.card-wrap.revealed .card-front {
-  visibility: hidden;
-}
-
-.card-wrap.revealed .card-back {
-  transform: rotateY(360deg);
-}
     .card-face {
       position: absolute;
       inset: 0;
@@ -176,6 +172,37 @@
       100% { transform: translate3d(var(--dx), -110vh, 0) scale(1.15) rotate(var(--rot)); opacity: 0; }
     }
 
+    /* ===== RESTART BUTTON ===== */
+    #restart-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 30;
+      padding: 12px 24px;
+      border-radius: 30px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(20, 10, 30, 0.75);
+      color: #ffe3f0;
+      font-family: system-ui, sans-serif;
+      font-size: 14px;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: opacity 0.4s ease, transform 0.2s ease, background 0.2s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+    #restart-btn.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #restart-btn:hover {
+      background: rgba(60, 30, 70, 0.85);
+      transform: scale(1.05);
+    }
+    #restart-btn:active {
+      transform: scale(0.97);
+    }
   </style>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -211,6 +238,7 @@
 </div>
 
 <div id="fx-layer"></div>
+<button id="restart-btn">↻ Restart</button>
 <audio id="birthday-music" loop preload="auto">
   <source src="birthday-music.mp3" type="audio/mpeg" />
 </audio>
@@ -229,23 +257,21 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // Background birthday music
 const birthdayMusic = document.getElementById('birthday-music');
-
 birthdayMusic.volume = 0.35;
 
-async function startBirthdayMusic() {
-  try {
-    await birthdayMusic.play();
-    document.removeEventListener('pointerdown', startBirthdayMusic);
-    document.removeEventListener('keydown', startBirthdayMusic);
-  } catch (error) {
-    // Browser blocked autoplay. Wait for the first user interaction.
-  }
+// Auto-play after 1 second (browser may still block, so fallback on interaction)
+setTimeout(() => {
+  birthdayMusic.play().catch(() => {
+    // Autoplay blocked, will play on first user interaction
+  });
+}, 1000);
+
+function startBirthdayMusic() {
+  birthdayMusic.play().catch(() => {});
+  document.removeEventListener('pointerdown', startBirthdayMusic);
+  document.removeEventListener('keydown', startBirthdayMusic);
 }
 
-// Attempt autoplay when the website loads
-startBirthdayMusic();
-
-// Fallback for browsers that block autoplay
 document.addEventListener('pointerdown', startBirthdayMusic);
 document.addEventListener('keydown', startBirthdayMusic);
 
@@ -323,7 +349,6 @@ branch(new V3(0, 0, 0), new V3(0.04, 1, 0.02).normalize(), 1.75, 0.27, 0, 0.4);
 {
   const box = new THREE.Box3(); segs.forEach((g) => { if (g.depth >= 3) { box.expandByPoint(g.a); box.expandByPoint(g.b); } }); const k0 = new THREE.Box3(); segs.forEach((g) => { k0.expandByPoint(g.a); k0.expandByPoint(g.b); });
   const size = k0.getSize(new V3()); const k = 4.1 / size.y;
-  console.log('tree size', size.x.toFixed(2), size.y.toFixed(2), size.z.toFixed(2), 'segments', segs.length, 'twigs', twigs.length);
   const c = box.getCenter(new V3()).multiplyScalar(k); c.y = 0;
   const fit = (v) => v.multiplyScalar(k).sub(new V3(c.x * 0.35, 0, c.z * 0.35));
   for (const g of segs) { g.da *= k; g.db *= k; fit(g.a); fit(g.b); g.ra = Math.max(g.ra * k * 1.35, 0.008); g.rb = Math.max(g.rb * k * 1.35, 0.006); }
@@ -573,7 +598,31 @@ function autoNextSeason() {
   S[next] = t; L.uS.value.setComponent(next, t); next++;
   lastSeasonSwitch = t;
 }
-function regrow() { t0 = performance.now(); next = 0; S.fill(1e6); L.uS.value.set(1e6, 1e6, 1e6, 1e6); lastSeasonSwitch = now(); }
+function regrow() {
+  t0 = performance.now();
+  next = 0;
+  S.fill(1e6);
+  L.uS.value.set(1e6, 1e6, 1e6, 1e6);
+  lastSeasonSwitch = now();
+  // Reset surprise layer state so the whole animation can run again
+  surpriseShown = false;
+  surpriseOpened = false;
+  celebrationStarted = false;
+  textSequenceComplete = false;
+  document.getElementById('birthday-message').style.display = 'flex';
+  document.getElementById('birthday-message').style.opacity = '1';
+  title.style.opacity = '1';
+  description.style.opacity = '1';
+  surpriseLayer.classList.remove('visible', 'fade-in');
+  surpriseLayer.style.transform = '';
+  cardWrap.classList.remove('flipped', 'flipped-back', 'revealed');
+  cardWrap.style.transform = '';
+  tapPrompt.classList.remove('hide');
+  tapPrompt.style.display = '';
+  fxLayer.classList.remove('active');
+  fxLayer.innerHTML = '';
+  restartBtn.classList.remove('show');
+}
 
 L.uS.value.set(1e6, 1e6, 1e6, 1e6);
 
@@ -590,6 +639,7 @@ const messageSequence = [
 ];
 const MESSAGE_TRANSITION_MS = 700;
 let textSequenceComplete = false;
+let messageRunId = 0;
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -607,20 +657,22 @@ async function showBirthdayMessage([heading, copy]) {
 }
 
 async function playBirthdaySequence() {
-  // Play the complete message sequence only ONCE.
+  const runId = ++messageRunId;
   for (const { message, duration } of messageSequence) {
+    if (runId !== messageRunId) return;
     await showBirthdayMessage(message);
+    if (runId !== messageRunId) return;
     await wait(Math.max(0, duration - MESSAGE_TRANSITION_MS * 2));
   }
+  if (runId !== messageRunId) return;
 
-  // Fade out the final message.
   title.style.opacity = '0';
   description.style.opacity = '0';
-
   await wait(MESSAGE_TRANSITION_MS);
+  if (runId !== messageRunId) return;
 
-  // Hide the text section and show the photo card.
   document.getElementById('birthday-message').style.display = 'none';
+  textSequenceComplete = true;
 
   surpriseShown = true;
   surpriseLayer.classList.add('visible');
@@ -635,43 +687,50 @@ const cardWrap = document.getElementById('card-wrap');
 const tapPrompt = document.getElementById('tap-prompt');
 const fxLayer = document.getElementById('fx-layer');
 const wishPhoto = document.getElementById('wish-photo');
+const restartBtn = document.getElementById('restart-btn');
 
 wishPhoto.addEventListener('error', () => {
   console.warn('[birthday] image.psd.webp could not be loaded.');
 });
 
 let surpriseShown = false, surpriseOpened = false, celebrationStarted = false;
-playBirthdaySequence()
-
-function maybeShowSurprise() {
-  if (surpriseShown || !textSequenceComplete) return;
-  surpriseShown = true;
-  document.getElementById('birthday-message').style.opacity = '0';
-  surpriseLayer.style.transform = 'translateY(18px)';
-  surpriseLayer.classList.add('visible');
-  requestAnimationFrame(() => {
-    surpriseLayer.style.transform = 'translateY(0)';
-    surpriseLayer.classList.add('fade-in');
-  });
-}
-
-
-
+playBirthdaySequence();
 
 function openSurprise() {
-  if (surpriseOpened) return;
-  surpriseOpened = true;
-  cardWrap.classList.add('flipped');
-  tapPrompt.classList.add('hide');
-  setTimeout(() => { tapPrompt.style.display = 'none'; }, 600);
+  if (!surpriseShown) return;
+
+  // First click: flip to back and show message
+  if (!surpriseOpened) {
+    surpriseOpened = true;
+    cardWrap.classList.add('flipped');
+    tapPrompt.classList.add('hide');
+    setTimeout(() => { tapPrompt.style.display = 'none'; }, 600);
+    return;
+  }
+
+  // Subsequent clicks: flip between image (front) and message (back) with 360° rotation
+  if (cardWrap.classList.contains('flipped-back')) {
+    // Currently showing image -> flip to back
+    cardWrap.classList.remove('flipped-back');
+    cardWrap.classList.add('flipped');
+  } else {
+    // Currently showing back -> flip to image with 360°
+    cardWrap.classList.remove('flipped');
+    cardWrap.classList.add('flipped-back');
+    setTimeout(() => {
+      cardWrap.classList.remove('flipped-back');
+    }, 1150); // wait for transition to finish, then reset to 0deg (front)
+  }
 }
+
 cardWrap.addEventListener('click', openSurprise);
 cardWrap.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSurprise(); } });
+
 cardWrap.addEventListener('transitionend', (event) => {
-  if (event.target !== cardWrap || event.propertyName !== 'transform' || !surpriseOpened) return;
-  cardWrap.classList.add('revealed');
-  cardWrap.setAttribute('aria-label', 'Birthday message revealed');
-  startCelebration();
+  if (event.target !== cardWrap || event.propertyName !== 'transform') return;
+  if (surpriseOpened && !celebrationStarted) {
+    startCelebration();
+  }
 });
 
 function startCelebration() {
@@ -698,6 +757,25 @@ function startCelebration() {
   }
 }
 
+/* ---- restart button ---- */
+restartBtn.addEventListener('click', () => {
+  // Reset everything
+  regrow();
+
+  // Restart message sequence
+  document.getElementById('birthday-message').style.display = 'flex';
+  document.getElementById('birthday-message').style.opacity = '1';
+  title.style.opacity = '1';
+  description.style.opacity = '1';
+  title.textContent = messageSequence[0].message[0];
+  description.textContent = messageSequence[0].message[1];
+
+  // Ensure restart button hides until surprise shown again
+  restartBtn.classList.remove('show');
+
+  playBirthdaySequence();
+});
+
 /* ---- main loop ---- */
 function frame() {
   const t = now();
@@ -705,7 +783,9 @@ function frame() {
     const sinceLast = t - lastSeasonSwitch;
     if (sinceLast > 4.0) autoNextSeason();
   }
-  maybeShowSurprise();
+  if (t > GROW + 1.5) {
+    restartBtn.classList.add('show');
+  }
 
   const a = sm(S[0], S[0] + 1.6, t), b = sm(S[1], S[1] + 1.6, t), c = sm(S[2], S[2] + 1.6, t), d = sm(S[3], S[3] + 1.6, t);
   const w = { winter: 1 - a + d, spring: a - b, summer: b - c, autumn: c - d };
