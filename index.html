@@ -663,8 +663,15 @@ async function playBirthdaySequence() {
   const runId = ++messageRunId;
   for (const { message, duration } of messageSequence) {
     if (runId !== messageRunId) return;
-    await showBirthdayMessage(message);
-    if (runId !== messageRunId) return;
+   await showBirthdayMessage(message);
+if (runId !== messageRunId) return;
+
+// Attempt to start background music after the first message
+if (message === messageSequence[0].message) {
+  birthdayMusic.play().catch(() => {
+    console.warn('Autoplay blocked by browser.');
+  });
+}
     await wait(Math.max(0, duration - MESSAGE_TRANSITION_MS * 2));
   }
   if (runId !== messageRunId) return;
