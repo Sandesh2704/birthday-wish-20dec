@@ -257,15 +257,18 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // Background birthday music
 const birthdayMusic = document.getElementById('birthday-music');
+
 birthdayMusic.volume = 0.35;
 
-// Auto-play after 1 second (browser may still block, so fallback on interaction)
-setTimeout(() => {
-  birthdayMusic.play().catch(() => {
-    // Autoplay blocked, will play on first user interaction
-  });
-}, 1000);
-
+// Attempt to play 1 second after page load
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    birthdayMusic.play().catch((error) => {
+      console.warn('Browser blocked background music:', error);
+    });
+  }, 1000);
+});
+  
 function startBirthdayMusic() {
   birthdayMusic.play().catch(() => {});
   document.removeEventListener('pointerdown', startBirthdayMusic);
